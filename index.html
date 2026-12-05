@@ -24,7 +24,7 @@ select:focus,input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px
 .mau a{color:var(--blue);font-weight:600}
 button{width:100%;margin-top:18px;min-height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:wait}
-#tb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none;font-size:15px}
+#tb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none;font-size:15px;white-space:pre-line}
 #tb.ok{display:block;background:#ecfdf5;color:var(--grn);border:1px solid #a7f3d0}
 #tb.err{display:block;background:#fef2f2;color:var(--red);border:1px solid #fecaca}
 #tb.wait{display:block;background:#eff6ff;color:var(--navy);border:1px solid #bfdbfe}
@@ -50,7 +50,7 @@ button:disabled{opacity:.5;cursor:wait}
   <div class="file"><b>Chọn file Excel</b> (.xlsx hoặc .xls, tối đa 5 MB)<input type="file" id="tep" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" required></div>
   <button id="nut" type="submit">Nộp</button>
   <div id="tb" role="status" aria-live="polite"></div>
-  <p class="note">Nộp nhầm thì nộp lại: bản mới không xoá bản cũ, Ban giám hiệu dùng bản nộp sau cùng của mỗi tuần.</p>
+  <p class="note">Mỗi tuần nộp lại chính file của mình (đã điền thêm tuần mới). Nộp nhầm thì nộp lại: bản mới không xoá bản cũ. Muốn sửa kế hoạch đã ghi nhận, ghi lý do vào ô cam trong file; kế hoạch mới có hiệu lực sau khi Ban giám hiệu duyệt.</p>
 </form>
 </main>
 <script src="danh-sach.js"></script>
@@ -98,7 +98,7 @@ button:disabled{opacity:.5;cursor:wait}
       if(!URL_GUI)return new Promise(function(ok){setTimeout(function(){ok({ok:true,thu:true})},600)});
       return fetch(URL_GUI,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(goi)}).then(function(r){if(!r.ok)throw new Error('Máy chủ trả lỗi '+r.status+'.');return r.json()});
     }).then(function(kq){
-      if(kq&&kq.ok===true){bao('ok',kq.thu?'Chế độ thử: file hợp lệ nhưng CHƯA được gửi đi (trang chưa nối với Google).':'Đã nộp thành công lúc '+(kq.luc||'')+'. Thầy/cô có thể đóng trang.');$('tep').value=''}
+      if(kq&&kq.ok===true){bao(kq.thongTin&&/LƯU Ý|từ chối|chưa đọc được|Không tìm thấy|chưa có kế hoạch/.test(kq.thongTin)?'wait':'ok',kq.thu?'Chế độ thử: file hợp lệ nhưng CHƯA được gửi đi (trang chưa nối với Google).':'Đã nộp thành công lúc '+(kq.luc||'')+'.'+(kq.thongTin?'\n'+kq.thongTin:'')+'\nThầy/cô có thể đóng trang.');$('tep').value=''}
       else bao('err','Chưa nộp được: '+((kq&&kq.loi)||'máy chủ không xác nhận.'));
     }).catch(function(err){var m=err instanceof TypeError?'không kết nối được máy chủ.':err instanceof SyntaxError?'máy chủ trả về dữ liệu không đúng (báo Ban giám hiệu kiểm tra cài đặt).':(err&&err.message)||'lỗi kết nối.';bao('err','Chưa nộp được: '+m+' Thầy/cô kiểm tra mạng rồi bấm Nộp lại.')})
     .then(function(){$('nut').disabled=false});
