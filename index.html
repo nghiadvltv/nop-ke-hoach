@@ -3,106 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nộp kế hoạch thực dạy</title>
+<title>Kế hoạch thực dạy – báo cáo tiến độ</title>
 <style>
-:root{--bg:#f3f6fc;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#dbe3f0;--blue:#2563eb;--navy:#1e3a8a;--red:#dc2626;--grn:#059669;--amb:#b45309}
+:root{--bg:#f3f6fc;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#dbe3f0;--blue:#2563eb;--navy:#1e3a8a;--red:#dc2626;--grn:#059669;--amb:#b45309;--soft:#eff6ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 16px 26px}
-header .w,main{max-width:560px;margin:0 auto}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 16px 30px}
+header .w,main{max-width:620px;margin:0 auto}
 header p{margin:0;opacity:.85;font-size:14px}
-h1{margin:4px 0 0;font-size:26px;line-height:1.2}
+h1{margin:4px 0 0;font-size:25px;line-height:1.2}
 main{padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:-28px;box-shadow:0 10px 30px -14px rgba(37,99,235,.35)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 30px -14px rgba(37,99,235,.35);margin-bottom:14px}
+.card.first{margin-top:-30px}
 label{display:block;font-size:14px;color:var(--mut);margin:14px 0 4px}
-select,input[type=password],input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-select:focus,input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
-.file{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--mut)}
+select,input[type=password],input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+select:focus,input:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e8eefb;padding:5px;border-radius:14px;margin-bottom:14px}
+.tabs button{margin:0;min-height:46px;background:transparent;color:var(--navy);font-size:15px;border-radius:10px}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px -4px rgba(15,23,42,.4)}
+.file{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut)}
 .file b{color:var(--blue)}
 .file input{display:block;margin:8px auto 0;max-width:100%}
-.mau{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#eff6ff;font-size:14px}
+.mau{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .mau a{color:var(--blue);font-weight:600}
 button{width:100%;margin-top:18px;min-height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+button.phu{background:#fff;color:var(--blue);border:1px solid #bfdbfe}
 button:disabled{opacity:.5;cursor:wait}
-#tb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none;font-size:15px;white-space:pre-line}
-#tb.ok{display:block;background:#ecfdf5;color:var(--grn);border:1px solid #a7f3d0}
-#tb.err{display:block;background:#fef2f2;color:var(--red);border:1px solid #fecaca}
-#tb.wait{display:block;background:#eff6ff;color:var(--navy);border:1px solid #bfdbfe}
+.tb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none;font-size:15px;white-space:pre-line}
+.tb.ok{display:block;background:#ecfdf5;color:var(--grn);border:1px solid #a7f3d0}
+.tb.err{display:block;background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+.tb.wait{display:block;background:var(--soft);color:var(--navy);border:1px solid #bfdbfe}
 #thu{display:none;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fffbeb;color:var(--amb);font-size:14px;border:1px solid #fde68a}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
+.lop{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.lop h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.kh{font-size:14px;color:var(--mut);margin-top:4px}
+.kh b{color:var(--ink)}
+.pill{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.p-ok{background:#dcfce7;color:var(--grn)}.p-fast{background:#e0f2fe;color:#0369a1}.p-slow{background:#fef3c7;color:var(--amb)}.p-none{background:#f1f5f9;color:var(--mut)}
+.row2{display:grid;grid-template-columns:150px 1fr;gap:10px}
+@media(max-width:420px){.row2{grid-template-columns:1fr}}
+.can{color:var(--red);font-size:13px;display:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="w"><p id="truong"></p><h1>Nộp kế hoạch thực dạy</h1><p id="namhoc"></p></div></header>
+<header><div class="w"><p id="truong"></p><h1>Kế hoạch thực dạy và báo cáo tiến độ</h1><p id="namhoc"></p></div></header>
 <main>
-<form class="card" id="f" novalidate>
-  <p id="thu">CHẾ ĐỘ THỬ: trang chưa được nối với Google, bấm Nộp sẽ không gửi file đi đâu.</p>
+<div class="card first">
+  <p id="thu">CHẾ ĐỘ THỬ: trang chưa được nối với Google, bấm gửi sẽ không gửi đi đâu.</p>
   <label for="to">Tổ chuyên môn</label>
-  <select id="to" required><option value="">— Chọn tổ —</option></select>
+  <select id="to"><option value="">— Chọn tổ —</option></select>
   <label for="ten">Họ và tên</label>
-  <select id="ten" required><option value="">— Chọn tổ trước —</option></select>
-  <div class="mau" id="mau">File mẫu của thầy/cô (đã có sẵn các lớp được phân công): <a id="mauLink" href="#" download>Tải file mẫu</a></div>
-  <label for="tuan">Tuần báo cáo</label>
-  <select id="tuan" required></select>
+  <select id="ten"><option value="">— Chọn tổ trước —</option></select>
   <label for="ma">Mã nộp</label>
-  <input type="password" id="ma" autocomplete="off" required placeholder="Mã do Ban giám hiệu gửi">
+  <input type="password" id="ma" autocomplete="off" placeholder="Mã do Ban giám hiệu gửi">
+</div>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="tabBC" class="on">Báo cáo tiến độ tháng</button>
+  <button type="button" id="tabKH">Nộp / điều chỉnh kế hoạch</button>
+</div>
+
+<!-- Báo cáo tiến độ tháng: mỗi lớp một dòng -->
+<section class="card" id="secBC">
+  <label for="thang">Tháng báo cáo</label>
+  <select id="thang"></select>
+  <p class="note" style="margin-top:8px">Mỗi tháng báo cáo một lần, trong tuần cuối của tháng (hạn 17h thứ Bảy). Với mỗi lớp, ghi <b>tổng số tiết đã dạy từ đầu năm học tính đến hết tháng</b> (số tiết theo phân phối chương trình đã dạy đến). Hệ thống tự so với kế hoạch.</p>
+  <button type="button" class="phu" id="layLop">Hiện các lớp của tôi</button>
+  <div id="dsLop"></div>
+  <button type="button" id="guiBC" hidden>Gửi báo cáo</button>
+  <div class="tb" id="tbBC" role="status" aria-live="polite"></div>
+</section>
+
+<!-- Nộp kế hoạch cả năm, hoặc điều chỉnh kế hoạch bất kỳ lúc nào -->
+<section class="card" id="secKH" hidden>
+  <div class="mau" id="mau">File mẫu của thầy/cô (đã có sẵn các lớp được phân công): <a id="mauLink" href="#" download>Tải file mẫu</a></div>
+  <p class="note" style="margin-top:10px">Nộp file kế hoạch cả năm <b>một lần</b>. Khi cần điều chỉnh kế hoạch (lúc nào cũng được): sửa ô vàng trong chính file đó, ghi lý do vào ô cam dưới tên lớp, rồi nộp lại. Kế hoạch mới có hiệu lực sau khi Ban giám hiệu duyệt.</p>
   <label for="tep">File Excel kế hoạch thực dạy</label>
-  <div class="file"><b>Chọn file Excel</b> (.xlsx hoặc .xls, tối đa 5 MB)<input type="file" id="tep" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" required></div>
-  <button id="nut" type="submit">Nộp</button>
-  <div id="tb" role="status" aria-live="polite"></div>
-  <p class="note">Mỗi tuần nộp lại chính file của mình (đã điền thêm tuần mới). Nộp nhầm thì nộp lại: bản mới không xoá bản cũ. Muốn sửa kế hoạch đã ghi nhận, ghi lý do vào ô cam trong file; kế hoạch mới có hiệu lực sau khi Ban giám hiệu duyệt.</p>
-</form>
+  <div class="file"><b>Chọn file Excel</b> (.xlsx, tối đa 5 MB)<input type="file" id="tep" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div>
+  <button type="button" id="nut">Nộp file kế hoạch</button>
+  <div class="tb" id="tbKH" role="status" aria-live="polite"></div>
+</section>
 </main>
 <script src="danh-sach.js"></script>
 <script src="cau-hinh-web.js"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var URL_GUI=(window.URL_GUI||'').trim(), MAX=5*1024*1024;
+  var URL_GUI=(window.URL_GUI||'').trim(), MAX=5*1024*1024, DL=null;
   $('truong').textContent=window.TEN_TRUONG||'';
   $('namhoc').textContent='Năm học '+(window.NAM_HOC||'');
   if(!URL_GUI)$('thu').style.display='block';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
   // Danh sách tổ → giáo viên
   var DS={};
   String(window.DANH_SACH||'').split('\n').forEach(function(d){var i=d.indexOf(':');if(i<1)return;var to=d.slice(0,i).trim();var ds=d.slice(i+1).split(';').map(function(s){return s.trim()}).filter(Boolean);if(to&&ds.length)DS[to]=ds});
   Object.keys(DS).forEach(function(to){var o=document.createElement('option');o.value=o.textContent=to;$('to').appendChild(o)});
   function doiTo(){var t=$('ten');t.innerHTML='';var o=document.createElement('option');o.value='';o.textContent=$('to').value?'— Chọn họ tên —':'— Chọn tổ trước —';t.appendChild(o);(DS[$('to').value]||[]).forEach(function(n){var x=document.createElement('option');x.value=x.textContent=n;t.appendChild(x)});doiTen()}
-  function doiTen(){var f=(window.MAU||{})[$('ten').value];$('mau').style.display=f?'block':'none';if(f)$('mauLink').href=f}
+  function doiTen(){var f=(window.MAU||{})[$('ten').value];$('mau').style.display=f?'block':'none';if(f)$('mauLink').href=f;xoaDS()}
   $('to').addEventListener('change',doiTo);$('ten').addEventListener('change',function(){doiTen();try{localStorage.setItem('nkh',JSON.stringify({to:$('to').value,ten:$('ten').value}))}catch(e){}});
 
-  // Lịch tuần; chọn sẵn tuần hiện tại
+  // Tháng báo cáo: tuần thuộc tháng chứa ngày thứ Bảy của tuần; hạn là thứ Bảy cuối cùng của tháng
   function ngay(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
   function dm(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
-  var homNay=new Date();homNay.setHours(0,0,0,0);var chon=0;
-  (window.LICH_TUAN||[]).forEach(function(t,i){var a=ngay(t[1]),b=new Date(a);b.setDate(b.getDate()+5);var o=document.createElement('option');var nhan=/^\d+$/.test(t[0])?'Tuần '+t[0]:'Dạy bù '+t[0].replace(/^Bù\s*/,'');o.value=t[0];o.textContent=nhan+' ('+dm(a)+' – '+dm(b)+')';o.dataset.ten=nhan+' ('+dm(a)+'-'+dm(b)+')';$('tuan').appendChild(o);if(a<=homNay)chon=i});
-  $('tuan').selectedIndex=chon;
+  var homNay=new Date();homNay.setHours(0,0,0,0);var TH=[],theoKhoa={},hienTai='';
+  (window.LICH_TUAN||[]).forEach(function(t){var a=ngay(t[1]),b=new Date(a);b.setDate(b.getDate()+5);
+    var k=('0'+(b.getMonth()+1)).slice(-2)+'/'+b.getFullYear();
+    if(!theoKhoa[k]){theoKhoa[k]={k:k,han:b,dau:a};TH.push(theoKhoa[k])}else{theoKhoa[k].han=b;theoKhoa[k].cuoi=a}
+    if(a<=homNay)hienTai=k});
+  TH.forEach(function(m){if(hienTai&&+m.k.slice(3)*12+ +m.k.slice(0,2)>+hienTai.slice(3)*12+ +hienTai.slice(0,2))return;
+    var o=document.createElement('option');o.value=m.k;o.textContent='Tháng '+m.k.replace(/^0/,'')+' – hạn '+dm(m.han);$('thang').appendChild(o)});
+  $('thang').value=hienTai||(TH[0]&&TH[0].k)||'';
+  $('thang').addEventListener('change',xoaDS);
 
   try{var nho=JSON.parse(localStorage.getItem('nkh')||'null');if(nho&&DS[nho.to]){$('to').value=nho.to;doiTo();if(DS[nho.to].indexOf(nho.ten)>=0){$('ten').value=nho.ten;doiTen()}}}catch(e){}
 
-  function bao(loai,chu){var b=$('tb');b.className=loai;b.textContent=chu}
-  function docBase64(file){return new Promise(function(ok,loi){var r=new FileReader();r.onload=function(){var s=String(r.result);ok(s.slice(s.indexOf(',')+1))};r.onerror=function(){loi(new Error('Không đọc được file trên máy.'))};r.readAsDataURL(file)})}
+  function bao(id,loai,chu){var b=$(id);b.className='tb '+loai;b.textContent=chu}
+  function goi(o){
+    if(!URL_GUI)return new Promise(function(ok){setTimeout(function(){ok({ok:false,loi:'Chế độ thử: trang chưa nối với Google.'})},400)});
+    return fetch(URL_GUI,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw new Error('Máy chủ trả lỗi '+r.status+'.');return r.json()});
+  }
+  function kiemTraChung(id){
+    if(!$('to').value||!$('ten').value){bao(id,'err','Thầy/cô chọn tổ và họ tên.');return false}
+    if(!$('ma').value.trim()){bao(id,'err','Thầy/cô nhập mã nộp.');return false}
+    return true;
+  }
 
-  $('f').addEventListener('submit',function(e){
-    e.preventDefault();
-    var tep=$('tep').files[0],ma=$('ma').value.trim();
-    if(!$('to').value||!$('ten').value)return bao('err','Thầy/cô chọn tổ và họ tên.');
-    if(!ma)return bao('err','Thầy/cô nhập mã nộp.');
-    if(!tep)return bao('err','Thầy/cô chọn file Excel cần nộp.');
-    if(!/\.(xlsx|xls)$/i.test(tep.name))return bao('err','Chỉ nhận file Excel (.xlsx hoặc .xls).');
-    if(tep.size>MAX)return bao('err','File lớn hơn 5 MB, thầy/cô kiểm tra lại file.');
-    var o=$('tuan').options[$('tuan').selectedIndex];
-    $('nut').disabled=true;bao('wait','Đang nộp, thầy/cô chờ trong giây lát…');
+  // Chuyển giữa hai phần
+  function tab(bc){$('tabBC').classList.toggle('on',bc);$('tabKH').classList.toggle('on',!bc);$('secBC').hidden=!bc;$('secKH').hidden=bc}
+  $('tabBC').onclick=function(){tab(true)};$('tabKH').onclick=function(){tab(false)};
+
+  /* ---------- Báo cáo tiến độ tháng ---------- */
+  function xoaDS(){DL=null;$('dsLop').innerHTML='';$('guiBC').hidden=true;$('tbBC').className='tb'}
+  function trangThai(d){return d===0?['Đúng kế hoạch','p-ok']:d>0?['Nhanh '+d+' tiết','p-fast']:['Chậm '+(-d)+' tiết','p-slow']}
+  function capNhat(i){
+    var l=DL.lop[i],v=$('c'+i).value.trim(),pill=$('tt'+i),can=$('can'+i);
+    if(v===''||isNaN(+v)){pill.className='pill p-none';pill.textContent='Chưa nhập';can.style.display='none';return}
+    var t=trangThai(Math.round(+v)-l.khDen);pill.className='pill '+t[1];pill.textContent=t[0];
+    can.style.display=Math.round(+v)!==l.khDen&&!$('n'+i).value.trim()?'block':'none';
+  }
+  $('layLop').onclick=function(){
+    if(!kiemTraChung('tbBC'))return;
+    $('layLop').disabled=true;bao('tbBC','wait','Đang lấy danh sách lớp…');
+    goi({lenh:'dslop',ma:$('ma').value.trim(),ten:$('ten').value,thang:$('thang').value}).then(function(k){
+      $('layLop').disabled=false;
+      if(!k||!k.ok){bao('tbBC','err',(k&&k.loi)||'Không lấy được danh sách lớp.');return}
+      DL=k;$('tbBC').className='tb';
+      $('dsLop').innerHTML='<p class="note">'+esc(k.nhan)+': tính đến hết '+esc(k.tuanCuoi)+', hạn '+esc(k.han)+'.</p>'+k.lop.map(function(l,i){
+        var cu=l.daBC;
+        return '<div class="lop"><h3><span>'+esc(l.lop)+'</span><span class="pill p-none" id="tt'+i+'">Chưa nhập</span></h3>'+
+          '<div class="kh">Kế hoạch đến hết tháng: <b>'+l.khDen+' tiết</b>'+(l.baiKH?' · bài: <b>'+esc(l.baiKH)+'</b>':'')+
+          (l.coKH?'':' <span style="color:var(--amb)">(chưa nộp kế hoạch, tạm tính theo số tiết/tuần)</span>')+(l.choDuyet?' <span style="color:var(--amb)">(đang chờ duyệt điều chỉnh)</span>':'')+
+          (l.truoc?'<br>Đã báo cáo '+esc(l.truoc.nhan.toLowerCase())+': đến tiết '+l.truoc.c:'')+(cu?'<br><span style="color:var(--grn)">Đã báo cáo tháng này lúc '+esc(cu.at)+', gửi lại sẽ thay số cũ.</span>':'')+'</div>'+
+          '<div class="row2"><div><label for="c'+i+'">Đã dạy đến tiết thứ</label><input type="number" inputmode="numeric" min="0" max="1000" id="c'+i+'" value="'+(cu?cu.c:'')+'"></div>'+
+          '<div><label for="b'+i+'">Đang dạy bài</label><input type="text" id="b'+i+'" maxlength="200" value="'+esc(cu?cu.bai:l.baiKH)+'"></div></div>'+
+          '<label for="n'+i+'">Lý do nhanh/chậm (bắt buộc nếu lệch kế hoạch)</label><textarea id="n'+i+'" maxlength="300">'+esc(cu?cu.n:'')+'</textarea><div class="can" id="can'+i+'">Lệch kế hoạch: thầy/cô ghi lý do.</div></div>';
+      }).join('');
+      k.lop.forEach(function(l,i){['c','n'].forEach(function(p){$(p+i).addEventListener('input',function(){capNhat(i)})});capNhat(i)});
+      $('guiBC').hidden=false;
+    }).catch(function(e){$('layLop').disabled=false;bao('tbBC','err','Không kết nối được. '+(e&&e.message?e.message:'')+' Kiểm tra mạng rồi thử lại.')});
+  };
+  $('guiBC').onclick=function(){
+    if(!DL||!kiemTraChung('tbBC'))return;
+    var ds=[],loi=[];
+    DL.lop.forEach(function(l,i){var v=$('c'+i).value.trim();
+      if(v===''||isNaN(+v)||+v<0){loi.push(l.lop+': chưa ghi số tiết');return}
+      var c=Math.round(+v),n=$('n'+i).value.trim();
+      if(c!==l.khDen&&!n){loi.push(l.lop+': lệch kế hoạch nhưng chưa ghi lý do');return}
+      ds.push({pid:l.pid,c:c,bai:$('b'+i).value.trim(),n:n})});
+    if(loi.length){bao('tbBC','err','Thầy/cô bổ sung:\n• '+loi.join('\n• '));return}
+    $('guiBC').disabled=true;bao('tbBC','wait','Đang gửi báo cáo…');
+    goi({lenh:'baocao',ma:$('ma').value.trim(),to:$('to').value,ten:$('ten').value,thang:DL.thang,ds:ds}).then(function(k){
+      $('guiBC').disabled=false;
+      if(k&&k.ok===true)bao('tbBC','ok','Đã gửi lúc '+k.luc+'.\n'+(k.thongTin||'')+'\nThầy/cô có thể đóng trang.');
+      else bao('tbBC','err',(k&&k.loi)||'Gửi không thành công, thầy/cô thử lại.');
+    }).catch(function(e){$('guiBC').disabled=false;bao('tbBC','err','Không gửi được. '+(e&&e.message?e.message:'')+' Kiểm tra mạng rồi thử lại.')});
+  };
+
+  /* ---------- Nộp file kế hoạch ---------- */
+  function docBase64(file){return new Promise(function(ok,loi){var r=new FileReader();r.onload=function(){var s=String(r.result);ok(s.slice(s.indexOf(',')+1))};r.onerror=function(){loi(new Error('Không đọc được file trên máy.'))};r.readAsDataURL(file)})}
+  $('nut').onclick=function(){
+    var tep=$('tep').files[0];
+    if(!kiemTraChung('tbKH'))return;
+    if(!tep)return bao('tbKH','err','Thầy/cô chọn file Excel cần nộp.');
+    if(!/\.(xlsx|xls)$/i.test(tep.name))return bao('tbKH','err','Chỉ nhận file Excel (.xlsx hoặc .xls).');
+    if(tep.size>MAX)return bao('tbKH','err','File lớn hơn 5 MB, thầy/cô kiểm tra lại file.');
+    $('nut').disabled=true;bao('tbKH','wait','Đang nộp, thầy/cô chờ trong giây lát…');
     docBase64(tep).then(function(b64){
-      var goi={lenh:'nop',ma:ma,to:$('to').value,ten:$('ten').value,tuan:o.value,tenTuan:o.dataset.ten,tenFile:tep.name,kichThuoc:tep.size,duLieu:b64};
-      if(!URL_GUI)return new Promise(function(ok){setTimeout(function(){ok({ok:true,thu:true})},600)});
-      return fetch(URL_GUI,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(goi)}).then(function(r){if(!r.ok)throw new Error('Máy chủ trả lỗi '+r.status+'.');return r.json()});
+      return goi({lenh:'nop',ma:$('ma').value.trim(),to:$('to').value,ten:$('ten').value,thang:hienTai,tuan:hienTai,tenFile:tep.name,kichThuoc:tep.size,duLieu:b64});
     }).then(function(kq){
-      if(kq&&kq.ok===true){bao(kq.thongTin&&/LƯU Ý|từ chối|chưa đọc được|Không tìm thấy|chưa có kế hoạch/.test(kq.thongTin)?'wait':'ok',kq.thu?'Chế độ thử: file hợp lệ nhưng CHƯA được gửi đi (trang chưa nối với Google).':'Đã nộp thành công lúc '+(kq.luc||'')+'.'+(kq.thongTin?'\n'+kq.thongTin:'')+'\nThầy/cô có thể đóng trang.');$('tep').value=''}
-      else bao('err','Chưa nộp được: '+((kq&&kq.loi)||'máy chủ không xác nhận.'));
-    }).catch(function(err){var m=err instanceof TypeError?'không kết nối được máy chủ.':err instanceof SyntaxError?'máy chủ trả về dữ liệu không đúng (báo Ban giám hiệu kiểm tra cài đặt).':(err&&err.message)||'lỗi kết nối.';bao('err','Chưa nộp được: '+m+' Thầy/cô kiểm tra mạng rồi bấm Nộp lại.')})
-    .then(function(){$('nut').disabled=false});
-  });
+      $('nut').disabled=false;
+      if(kq&&kq.ok===true){bao('tbKH',kq.thongTin&&/từ chối|chưa đọc được|Không tìm thấy|không có gì thay đổi/.test(kq.thongTin)?'wait':'ok','Đã nộp thành công lúc '+(kq.luc||'')+'.'+(kq.thongTin?'\n'+kq.thongTin:''));$('tep').value=''}
+      else bao('tbKH','err',(kq&&kq.loi)||'Nộp không thành công, thầy/cô thử lại.');
+    }).catch(function(e){$('nut').disabled=false;bao('tbKH','err','Không gửi được. '+(e&&e.message?e.message:'')+' Kiểm tra mạng rồi thử lại.')});
+  };
 })();
 </script>
 </body>
