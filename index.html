@@ -62,15 +62,15 @@ button:disabled{opacity:.5;cursor:wait}
 </div>
 
 <div class="tabs" role="tablist">
-  <button type="button" id="tabBC" class="on">Báo cáo tiến độ tháng</button>
+  <button type="button" id="tabBC" class="on">Báo cáo tiến độ tuần</button>
   <button type="button" id="tabKH">Nộp / điều chỉnh kế hoạch</button>
 </div>
 
-<!-- Báo cáo tiến độ tháng: mỗi lớp một dòng -->
+<!-- Báo cáo tiến độ tuần: mỗi lớp một dòng -->
 <section class="card" id="secBC">
-  <label for="thang">Tháng báo cáo</label>
+  <label for="thang">Tuần báo cáo</label>
   <select id="thang"></select>
-  <p class="note" style="margin-top:8px">Mỗi tháng báo cáo một lần, trong tuần cuối của tháng (hạn 17h thứ Bảy). Với mỗi lớp, ghi <b>tổng số tiết đã dạy từ đầu năm học tính đến hết tháng</b> (số tiết theo phân phối chương trình đã dạy đến). Hệ thống tự so với kế hoạch.</p>
+  <p class="note" style="margin-top:8px">Mỗi tuần báo cáo một lần, hạn <b>17h thứ Bảy</b>. Với mỗi lớp, ghi <b>tổng số tiết đã dạy từ đầu năm học tính đến hết tuần</b> (số tiết theo phân phối chương trình đã dạy đến). Hệ thống tự so với kế hoạch.</p>
   <button type="button" class="phu" id="layLop">Hiện các lớp của tôi</button>
   <div id="dsLop"></div>
   <button type="button" id="guiBC" hidden>Gửi báo cáo</button>
@@ -106,17 +106,15 @@ button:disabled{opacity:.5;cursor:wait}
   function doiTen(){var f=(window.MAU||{})[$('ten').value];$('mau').style.display=f?'block':'none';if(f)$('mauLink').href=f;xoaDS()}
   $('to').addEventListener('change',doiTo);$('ten').addEventListener('change',function(){doiTen();try{localStorage.setItem('nkh',JSON.stringify({to:$('to').value,ten:$('ten').value}))}catch(e){}});
 
-  // Tháng báo cáo: tuần thuộc tháng chứa ngày thứ Bảy của tuần; hạn là thứ Bảy cuối cùng của tháng
+  // Tuần báo cáo: chọn sẵn tuần hiện tại; hạn 17h thứ Bảy của tuần
   function ngay(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
   function dm(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
-  var homNay=new Date();homNay.setHours(0,0,0,0);var TH=[],theoKhoa={},hienTai='';
-  (window.LICH_TUAN||[]).forEach(function(t){var a=ngay(t[1]),b=new Date(a);b.setDate(b.getDate()+5);
-    var k=('0'+(b.getMonth()+1)).slice(-2)+'/'+b.getFullYear();
-    if(!theoKhoa[k]){theoKhoa[k]={k:k,han:b,dau:a};TH.push(theoKhoa[k])}else{theoKhoa[k].han=b;theoKhoa[k].cuoi=a}
-    if(a<=homNay)hienTai=k});
-  TH.forEach(function(m){if(hienTai&&+m.k.slice(3)*12+ +m.k.slice(0,2)>+hienTai.slice(3)*12+ +hienTai.slice(0,2))return;
-    var o=document.createElement('option');o.value=m.k;o.textContent='Tháng '+m.k.replace(/^0/,'')+' – hạn '+dm(m.han);$('thang').appendChild(o)});
-  $('thang').value=hienTai||(TH[0]&&TH[0].k)||'';
+  var homNay=new Date(),hienTai='',TU=[];homNay.setHours(0,0,0,0);
+  (window.LICH_TUAN||[]).forEach(function(t){var a=ngay(t[1]);if(a<=homNay){var b=new Date(a);b.setDate(b.getDate()+5);TU.push({k:t[0],a:a,b:b});hienTai=t[0]}});
+  if(!TU.length&&(window.LICH_TUAN||[]).length){var t0=window.LICH_TUAN[0],a0=ngay(t0[1]),b0=new Date(a0);b0.setDate(b0.getDate()+5);TU.push({k:t0[0],a:a0,b:b0});hienTai=t0[0]}
+  TU.slice().reverse().forEach(function(t){var o=document.createElement('option');o.value=t.k;
+    o.textContent=(/^\d+$/.test(t.k)?'Tuần '+t.k:'Dạy bù '+t.k.replace(/^Bù\s*/,''))+' ('+dm(t.a)+'–'+dm(t.b)+') – hạn '+dm(t.b);$('thang').appendChild(o)});
+  $('thang').value=hienTai;
   $('thang').addEventListener('change',xoaDS);
 
   try{var nho=JSON.parse(localStorage.getItem('nkh')||'null');if(nho&&DS[nho.to]){$('to').value=nho.to;doiTo();if(DS[nho.to].indexOf(nho.ten)>=0){$('ten').value=nho.ten;doiTen()}}}catch(e){}
@@ -136,7 +134,7 @@ button:disabled{opacity:.5;cursor:wait}
   function tab(bc){$('tabBC').classList.toggle('on',bc);$('tabKH').classList.toggle('on',!bc);$('secBC').hidden=!bc;$('secKH').hidden=bc}
   $('tabBC').onclick=function(){tab(true)};$('tabKH').onclick=function(){tab(false)};
 
-  /* ---------- Báo cáo tiến độ tháng ---------- */
+  /* ---------- Báo cáo tiến độ tuần ---------- */
   function xoaDS(){DL=null;$('dsLop').innerHTML='';$('guiBC').hidden=true;$('tbBC').className='tb'}
   function trangThai(d){return d===0?['Đúng kế hoạch','p-ok']:d>0?['Nhanh '+d+' tiết','p-fast']:['Chậm '+(-d)+' tiết','p-slow']}
   function capNhat(i){
@@ -148,16 +146,16 @@ button:disabled{opacity:.5;cursor:wait}
   $('layLop').onclick=function(){
     if(!kiemTraChung('tbBC'))return;
     $('layLop').disabled=true;bao('tbBC','wait','Đang lấy danh sách lớp…');
-    goi({lenh:'dslop',ma:$('ma').value.trim(),ten:$('ten').value,thang:$('thang').value}).then(function(k){
+    goi({lenh:'dslop',ma:$('ma').value.trim(),ten:$('ten').value,tuan:$('thang').value}).then(function(k){
       $('layLop').disabled=false;
       if(!k||!k.ok){bao('tbBC','err',(k&&k.loi)||'Không lấy được danh sách lớp.');return}
       DL=k;$('tbBC').className='tb';
-      $('dsLop').innerHTML='<p class="note">'+esc(k.nhan)+': tính đến hết '+esc(k.tuanCuoi)+', hạn '+esc(k.han)+'.</p>'+k.lop.map(function(l,i){
+      $('dsLop').innerHTML='<p class="note">'+esc(k.nhan)+': hạn '+esc(k.han)+'.</p>'+k.lop.map(function(l,i){
         var cu=l.daBC;
         return '<div class="lop"><h3><span>'+esc(l.lop)+'</span><span class="pill p-none" id="tt'+i+'">Chưa nhập</span></h3>'+
-          '<div class="kh">Kế hoạch đến hết tháng: <b>'+l.khDen+' tiết</b>'+(l.baiKH?' · bài: <b>'+esc(l.baiKH)+'</b>':'')+
+          '<div class="kh">Kế hoạch đến hết tuần: <b>'+l.khDen+' tiết</b> (trong tuần: '+l.khTuan+' tiết)'+(l.baiKH?' · bài: <b>'+esc(l.baiKH)+'</b>':'')+
           (l.coKH?'':' <span style="color:var(--amb)">(chưa nộp kế hoạch, tạm tính theo số tiết/tuần)</span>')+(l.choDuyet?' <span style="color:var(--amb)">(đang chờ duyệt điều chỉnh)</span>':'')+
-          (l.truoc?'<br>Đã báo cáo '+esc(l.truoc.nhan.toLowerCase())+': đến tiết '+l.truoc.c:'')+(cu?'<br><span style="color:var(--grn)">Đã báo cáo tháng này lúc '+esc(cu.at)+', gửi lại sẽ thay số cũ.</span>':'')+'</div>'+
+          (l.truoc?'<br>Đã báo cáo '+esc(l.truoc.nhan.toLowerCase())+': đến tiết '+l.truoc.c:'')+(cu?'<br><span style="color:var(--grn)">Đã báo cáo tuần này lúc '+esc(cu.at)+', gửi lại sẽ thay số cũ.</span>':'')+'</div>'+
           '<div class="row2"><div><label for="c'+i+'">Đã dạy đến tiết thứ</label><input type="number" inputmode="numeric" min="0" max="1000" id="c'+i+'" value="'+(cu?cu.c:'')+'"></div>'+
           '<div><label for="b'+i+'">Đang dạy bài</label><input type="text" id="b'+i+'" maxlength="200" value="'+esc(cu?cu.bai:l.baiKH)+'"></div></div>'+
           '<label for="n'+i+'">Lý do nhanh/chậm (bắt buộc nếu lệch kế hoạch)</label><textarea id="n'+i+'" maxlength="300">'+esc(cu?cu.n:'')+'</textarea><div class="can" id="can'+i+'">Lệch kế hoạch: thầy/cô ghi lý do.</div></div>';
@@ -176,7 +174,7 @@ button:disabled{opacity:.5;cursor:wait}
       ds.push({pid:l.pid,c:c,bai:$('b'+i).value.trim(),n:n})});
     if(loi.length){bao('tbBC','err','Thầy/cô bổ sung:\n• '+loi.join('\n• '));return}
     $('guiBC').disabled=true;bao('tbBC','wait','Đang gửi báo cáo…');
-    goi({lenh:'baocao',ma:$('ma').value.trim(),to:$('to').value,ten:$('ten').value,thang:DL.thang,ds:ds}).then(function(k){
+    goi({lenh:'baocao',ma:$('ma').value.trim(),to:$('to').value,ten:$('ten').value,tuan:DL.tuan,ds:ds}).then(function(k){
       $('guiBC').disabled=false;
       if(k&&k.ok===true)bao('tbBC','ok','Đã gửi lúc '+k.luc+'.\n'+(k.thongTin||'')+'\nThầy/cô có thể đóng trang.');
       else bao('tbBC','err',(k&&k.loi)||'Gửi không thành công, thầy/cô thử lại.');
@@ -193,7 +191,7 @@ button:disabled{opacity:.5;cursor:wait}
     if(tep.size>MAX)return bao('tbKH','err','File lớn hơn 5 MB, thầy/cô kiểm tra lại file.');
     $('nut').disabled=true;bao('tbKH','wait','Đang nộp, thầy/cô chờ trong giây lát…');
     docBase64(tep).then(function(b64){
-      return goi({lenh:'nop',ma:$('ma').value.trim(),to:$('to').value,ten:$('ten').value,thang:hienTai,tuan:hienTai,tenFile:tep.name,kichThuoc:tep.size,duLieu:b64});
+      return goi({lenh:'nop',ma:$('ma').value.trim(),to:$('to').value,ten:$('ten').value,tenFile:tep.name,kichThuoc:tep.size,duLieu:b64});
     }).then(function(kq){
       $('nut').disabled=false;
       if(kq&&kq.ok===true){bao('tbKH',kq.thongTin&&/từ chối|chưa đọc được|Không tìm thấy|không có gì thay đổi/.test(kq.thongTin)?'wait':'ok','Đã nộp thành công lúc '+(kq.luc||'')+'.'+(kq.thongTin?'\n'+kq.thongTin:''));$('tep').value=''}
