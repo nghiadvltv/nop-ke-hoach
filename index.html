@@ -70,7 +70,7 @@ button:disabled{opacity:.5;cursor:wait}
 <section class="card" id="secBC">
   <label for="thang">Tuần báo cáo</label>
   <select id="thang"></select>
-  <p class="note" style="margin-top:8px">Mỗi tuần báo cáo một lần, hạn <b>17h thứ Bảy</b>. Với mỗi lớp, ghi <b>tổng số tiết đã dạy từ đầu năm học tính đến hết tuần</b> (số tiết theo phân phối chương trình đã dạy đến). Hệ thống tự so với kế hoạch.</p>
+  <p class="note" style="margin-top:8px">Mỗi tuần báo cáo một lần, hạn <b>17h00 Chủ nhật</b> cuối tuần. Với mỗi lớp, ghi <b>tổng số tiết đã dạy từ đầu năm học tính đến hết tuần</b> (số tiết theo phân phối chương trình đã dạy đến). Hệ thống tự so với kế hoạch.</p>
   <button type="button" class="phu" id="layLop">Hiện các lớp của tôi</button>
   <div id="dsLop"></div>
   <button type="button" id="guiBC" hidden>Gửi báo cáo</button>
@@ -106,14 +106,14 @@ button:disabled{opacity:.5;cursor:wait}
   function doiTen(){var f=(window.MAU||{})[$('ten').value];$('mau').style.display=f?'block':'none';if(f)$('mauLink').href=f;xoaDS()}
   $('to').addEventListener('change',doiTo);$('ten').addEventListener('change',function(){doiTen();try{localStorage.setItem('nkh',JSON.stringify({to:$('to').value,ten:$('ten').value}))}catch(e){}});
 
-  // Tuần báo cáo: chọn sẵn tuần hiện tại; hạn 17h thứ Bảy của tuần
+  // Tuần báo cáo: chọn sẵn tuần hiện tại; hạn 17h00 Chủ nhật cuối tuần
   function ngay(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
   function dm(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
   var homNay=new Date(),hienTai='',TU=[];homNay.setHours(0,0,0,0);
-  (window.LICH_TUAN||[]).forEach(function(t){var a=ngay(t[1]);if(a<=homNay){var b=new Date(a);b.setDate(b.getDate()+5);TU.push({k:t[0],a:a,b:b});hienTai=t[0]}});
-  if(!TU.length&&(window.LICH_TUAN||[]).length){var t0=window.LICH_TUAN[0],a0=ngay(t0[1]),b0=new Date(a0);b0.setDate(b0.getDate()+5);TU.push({k:t0[0],a:a0,b:b0});hienTai=t0[0]}
+  (window.LICH_TUAN||[]).forEach(function(t){var a=ngay(t[1]);if(a<=homNay){var b=new Date(a);b.setDate(b.getDate()+5);var c=new Date(a);c.setDate(c.getDate()+6);TU.push({k:t[0],a:a,b:b,c:c});hienTai=t[0]}});
+  if(!TU.length&&(window.LICH_TUAN||[]).length){var t0=window.LICH_TUAN[0],a0=ngay(t0[1]),b0=new Date(a0);b0.setDate(b0.getDate()+5);var c0=new Date(a0);c0.setDate(c0.getDate()+6);TU.push({k:t0[0],a:a0,b:b0,c:c0});hienTai=t0[0]}
   TU.slice().reverse().forEach(function(t){var o=document.createElement('option');o.value=t.k;
-    o.textContent=(/^\d+$/.test(t.k)?'Tuần '+t.k:'Dạy bù '+t.k.replace(/^Bù\s*/,''))+' ('+dm(t.a)+'–'+dm(t.b)+') – hạn '+dm(t.b);$('thang').appendChild(o)});
+    o.textContent=(/^\d+$/.test(t.k)?'Tuần '+t.k:'Dạy bù '+t.k.replace(/^Bù\s*/,''))+' ('+dm(t.a)+'–'+dm(t.b)+') – hạn CN '+dm(t.c);$('thang').appendChild(o)});
   $('thang').value=hienTai;
   $('thang').addEventListener('change',xoaDS);
 
