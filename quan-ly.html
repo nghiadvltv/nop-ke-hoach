@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Quản lý tiến độ thực dạy</title>
 <script src="cau-hinh-web.js"></script>
+<script src="danh-sach.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -104,7 +105,7 @@ body:not(.tt) .ttOnly{display:none}
 <main>
 <div class="card" id="login">
   <h2>Đăng nhập</h2>
-  <p class="muted">Dành cho Ban giám hiệu. Dùng mật khẩu tải về (MAT_KHAU_TAI_VE trong Apps Script), không phải mã nộp của giáo viên.</p>
+  <p class="muted">Ban giám hiệu dùng mật khẩu Ban giám hiệu. Tổ trưởng, nhóm trưởng dùng mật khẩu riêng do Ban giám hiệu cấp, chỉ xem và dự giờ các lớp của tổ/nhóm mình. Không dùng mã nộp của giáo viên.</p>
   <form id="fLogin"><label for="mk">Mật khẩu</label><input type="password" id="mk" autocomplete="current-password">
   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="nho" style="min-height:auto"> Ghi nhớ trên máy này</label>
   <button class="pri" style="width:100%;margin-top:12px;min-height:46px">Vào trang quản lý</button></form>
@@ -290,13 +291,13 @@ function moLop(pid){
     (r.dg.length?'<div class="tw" style="margin-top:8px"><table><tr><th>Ngày</th><th>Tiết</th><th>Bài dạy</th><th>Người dự</th><th>Xếp loại</th><th class="n">Minh chứng</th></tr>'+r.dg.slice().sort(function(a,b){return soNgay(b.ngay)-soNgay(a.ngay)}).map(function(x){
       return '<tr class="cl" data-dg="'+esc(x.id)+'"><td>'+esc(x.ngay)+'</td><td>'+esc(x.tiet)+'</td><td>'+esc(x.bai)+'</td><td>'+esc(x.nguoiDu)+'</td><td>'+esc(x.xepLoai)+'</td><td class="n">'+(x.mc.length?'📎 '+x.mc.length:'')+'</td></tr>'}).join('')+'</table></div>':'<p class="muted">Chưa có tiết dự giờ nào.</p>');
   var cho=r.cho?'<div class="card" style="border-color:#fde68a;background:#fffbeb"><b>Đang có đề nghị điều chỉnh chờ duyệt</b><div class="muted">'+esc(r.cho.chiTiet)+'</div><div>Lý do: '+esc(r.cho.lyDo)+'</div><button class="pri bghOnly" style="margin-top:8px" data-go="dn">Mở trang duyệt</button></div>':'';
-  $('detPane').innerHTML='<div class="hd"><div><h2 style="font-size:20px;margin:0">'+esc(p.lop)+'</h2><div class="muted">'+esc(p.gv)+' · '+esc(p.to)+' · '+(p.t1===p.t2?p.t1:p.t1+'/'+p.t2)+' tiết/tuần'+(r.coKH?' · kế hoạch ghi nhận '+esc(D.kh[p.pid].luc):' · chưa nộp kế hoạch (tạm tính theo số tiết/tuần)')+'</div></div><button id="dong">✕ Đóng</button></div>'+
+  $('detPane').innerHTML='<div class="hd"><div><h2 style="font-size:20px;margin:0">'+esc(p.lop)+'</h2><div class="muted">'+esc(p.gv)+' · '+esc(p.to)+' · '+(p.t1===p.t2?p.t1:p.t1+'/'+p.t2)+' tiết/tuần'+(r.coKH?' · kế hoạch ghi nhận '+esc(D.kh[p.pid].luc):' · chưa nộp kế hoạch (tạm tính theo số tiết/tuần)')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="bghOnly" id="btnDoi">Đổi giáo viên</button><button id="dong">✕ Đóng</button></div></div>'+htmlDoiGV(p)+
    '<div class="card" style="margin-top:12px"><span class="pill '+cls(r.tt)+'">'+esc(r.tt)+'</span> '+(r.lw?'Báo cáo đến '+esc(r.nguon)+': kế hoạch '+r.e+' tiết, thực dạy '+r.a+' tiết ('+(r.d>0?'+':'')+r.d+').'+(r.bai?' Đang dạy: '+esc(r.bai)+'.':''):'Chưa báo cáo thực dạy.')+'<div class="chartbox" style="margin-top:10px"><canvas id="cv"></canvas></div></div>'+cho+
    '<div class="card">'+dgTb+'</div>'+
    '<div class="card"><h2>Báo cáo tiến độ hằng tuần</h2>'+bcTb+'</div>'+
    '<div class="card"><h2>Kế hoạch từng tuần</h2><div class="tw"><table class="kht"><tr><th>Tuần</th><th class="n" title="Số tiết kế hoạch trong tuần">KH</th><th>Nội dung bài theo kế hoạch</th><th class="n" title="Số tiết thực dạy trong tuần (nếu giáo viên ghi trong file)">Tiết tuần</th><th class="n" title="Kế hoạch cộng dồn">KH dồn</th><th class="n" title="Thực dạy cộng dồn">TD dồn</th><th class="n">Chênh</th><th>Ghi chú</th></tr>'+hang.join('')+'</table></div></div>';
   $('det').hidden=false;document.body.style.overflow='hidden';
-  $('dong').onclick=dongLop;
+  $('dong').onclick=dongLop;ganDoiGV(p);
   if(chart){chart.destroy();chart=null}
   if(window.Chart)chart=new Chart($('cv'),{type:'line',data:{labels:lab,datasets:[
     {label:'Kế hoạch cộng dồn',data:dKH,borderColor:'#94a3b8',backgroundColor:'#94a3b8',borderDash:[6,4],pointRadius:0,tension:0},
@@ -389,6 +390,42 @@ $('btnXuat').onclick=function(){
 };
 
 
+
+/* ---------- Đổi giáo viên phụ trách lớp (chỉ Ban giám hiệu) ---------- */
+function dsTatCaGV(){
+  var to={},m={};
+  String(window.DANH_SACH||'').split('\n').forEach(function(d){var i=d.indexOf(':');if(i<1)return;var t=d.slice(0,i).trim();d.slice(i+1).split(';').forEach(function(n){n=n.trim();if(n&&!m[n]){m[n]=t;(to[t]=to[t]||[]).push(n)}})});
+  D.pc.forEach(function(p){if(!m[p.gv]){m[p.gv]=p.to;(to[p.to]=to[p.to]||[]).push(p.gv)}});
+  return to;
+}
+function htmlDoiGV(p){
+  var to=dsTatCaGV(),cac=D.pc.filter(function(q){return q.gv===p.gv}),tos=Object.keys(to).sort(function(a,b){return (b===p.to)-(a===p.to)||a.localeCompare(b)});
+  var opW=[];for(var w=Math.max(1,CW-6);w<=D.lich.length;w++)opW.push('<option value="'+esc(D.lich[w-1].k)+'"'+(w===CW?' selected':'')+'>'+esc(D.lich[w-1].nhan+' ('+D.lich[w-1].ngay+')')+'</option>');
+  return '<div class="card bghOnly" id="doiGV" hidden style="border-color:#bfdbfe"><h2>Đổi giáo viên phụ trách '+esc(p.lop)+'</h2>'+
+    '<p class="muted">Kế hoạch, các lần báo cáo và dự giờ của lớp được giữ nguyên. Giáo viên nhận lớp sẽ thấy lớp này ngay trong mục Báo cáo tiến độ tuần.</p>'+
+    '<div class="fm"><label>Giáo viên nhận lớp<select id="gvMoi"><option value="">— Chọn giáo viên —</option>'+tos.map(function(t){return '<optgroup label="'+esc(t)+'">'+to[t].slice().sort().filter(function(n){return n!==p.gv}).map(function(n){return '<option>'+esc(n)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label>'+
+    '<label>Bắt đầu từ<select id="tuTuan">'+opW.join('')+'</select></label>'+
+    '<label>Lý do<input id="lyDoDoi" maxlength="200" placeholder="vd. Dạy thay cô … nghỉ sinh; chuyển công tác"></label></div>'+
+    (cac.length>1?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="doiHet" style="min-height:auto"> Chuyển cả '+cac.length+' lớp của '+esc(p.gv)+' ('+esc(cac.map(function(q){return q.lop}).join(', '))+')</label>':'')+
+    '<div class="acts"><button class="pri" id="xacNhanDoi">Xác nhận đổi giáo viên</button><button id="huyDoi">Huỷ</button></div></div>'+
+    (p.ghiChu?'<div class="card"><h2>Lịch sử phân công</h2><div class="muted" style="white-space:pre-line">'+esc(p.ghiChu)+'</div></div>':'');
+}
+function ganDoiGV(p){
+  if(!$('btnDoi'))return;
+  $('btnDoi').onclick=function(){$('doiGV').hidden=false;$('doiGV').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  $('huyDoi').onclick=function(){$('doiGV').hidden=true};
+  $('xacNhanDoi').onclick=function(){
+    var gv=$('gvMoi').value;if(!gv){toast('Chọn giáo viên nhận lớp.');return}
+    var pids=$('doiHet')&&$('doiHet').checked?D.pc.filter(function(q){return q.gv===p.gv}).map(function(q){return q.pid}):[p.pid];
+    if(!confirm('Giao '+(pids.length>1?pids.length+' lớp của '+p.gv:p.lop)+' cho '+gv+'?'))return;
+    var b=this;b.disabled=true;
+    goi('doigv',{pids:pids,gvMoi:gv,tuTuan:$('tuTuan').value,lyDo:$('lyDoDoi').value}).then(function(k){
+      b.disabled=false;if(!k.ok){toast(k.loi||'Không đổi được.');return}
+      toast(k.thongBao);taiDuLieu().then(function(){if(D)moLop(p.pid)});
+    }).catch(function(){b.disabled=false;toast('Lỗi mạng, thử lại.')});
+  };
+}
+
 /* ---------- Dự giờ và minh chứng ---------- */
 var DGL={to:'',q:'',m:''},DGM=null;
 function thangNgay(s){var p=String(s).split('/');return p.length===3?p[1]+'/'+p[2]:''}
@@ -426,7 +463,7 @@ function moDG(id,pidMoi){
    '<label>Tổ<select id="sTo"><option value="">— Chọn tổ —</option>'+Object.keys(tos).sort().map(function(t){return '<option'+(p&&p.to===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></label>'+
    '<label>Giáo viên<select id="sGV"></select></label><label>Lớp<select id="sLop"></select></label>'+
    '<label>Ngày dự<input type="date" id="dNgay" value="'+(x?isoTu(x.ngay):homNayISO())+'"></label><label>Tiết thứ<input id="dTiet" maxlength="10" value="'+esc(x?x.tiet:'')+'" placeholder="vd. 3"></label>'+
-   '<label>Người dự<input id="dNguoi" maxlength="80" value="'+esc(x?x.nguoiDu.replace(/\s*\(tổ trưởng\)$/,''):nguoi)+'"></label></div>'+
+   '<label>Người dự<input id="dNguoi" maxlength="80"'+(D.vaiTro==='tt'?' readonly':'')+' value="'+esc(D.vaiTro==='tt'?D.ten:x?x.nguoiDu.replace(/\s*\((tổ|nhóm) trưởng\)$/,''):nguoi)+'"></label></div>'+
    '<div id="dgInfo" class="info"></div></div>'+
    '<div class="card"><label class="w">Bài dạy<input id="dBai" maxlength="200" value="'+esc(x?x.bai:'')+'"></label>'+
    '<label class="w">Ghi chép diễn biến tiết dạy<textarea id="dGhi" rows="6">'+esc(x?x.ghiChep:'')+'</textarea></label>'+
@@ -537,7 +574,7 @@ $('fMon').onchange=function(){LOC.mon=this.value;veTD()};
 $('fTT').onchange=function(){LOC.tt=this.value;veTD()};
 
 /* ---------- Đăng nhập, tải dữ liệu ---------- */
-function veHet(){CW=D.cw;document.body.classList.toggle('tt',D.vaiTro==='tt');tinh();veTQ();veTD();veDN();veNB();veDG();$('sub').textContent='Năm học '+(window.NAM_HOC||'')+' · '+D.lich[CW-1].nhan+' ('+D.lich[CW-1].ngay+') · hạn báo cáo tuần '+D.lich[CW-1].han+' · số liệu lúc '+D.luc}
+function veHet(){CW=D.cw;document.body.classList.toggle('tt',D.vaiTro==='tt');tinh();veTQ();veTD();veDN();veNB();veDG();$('sub').textContent=(D.vaiTro==='tt'?D.chucVu+' '+D.ten+' · '+D.phamVi:'Ban giám hiệu')+' · Năm học '+(window.NAM_HOC||'')+' · '+D.lich[CW-1].nhan+' ('+D.lich[CW-1].ngay+') · hạn báo cáo tuần '+D.lich[CW-1].han+' · số liệu lúc '+D.luc}
 function taiDuLieu(){
   $('btnTai').disabled=true;
   return goi('tongquan',{}).then(function(k){
